@@ -100,7 +100,7 @@ runs:
       env:
         SETUP: ${{ inputs.setup }}
 
-    - uses: anthropics/claude-code-action@61a9c274fa7110a66dfafc1bbbced03833eb25fe # v1.0.269
+    - uses: anthropics/claude-code-action@6070f08d2b4766348e0acded463606a7b176417b # v1.0.279
       env:
         OPENSPEC_TELEMETRY: "0"
         DO_NOT_TRACK: "1"
