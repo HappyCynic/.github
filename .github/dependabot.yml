@@ -5,8 +5,8 @@
 version: 2
 updates:
   - package-ecosystem: github-actions
-    directories: [/, /actions/agent-sdlc]
-    schedule: { interval: weekly }
+    directories: [/, /actions/agent-sdlc, /actions/agent-maintenance]
+    schedule: { interval: weekly, day: monday, time: "06:00", timezone: America/Chicago }
     # Only propose releases that have been out for two weeks.
     cooldown: { default-days: 14 }
     groups:
