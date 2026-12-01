@@ -120,6 +120,64 @@ stage.
    `claude[bot]` on a pull request may need approval under Actions settings for first-time
    contributors.
 
+## Weekly maintenance
+
+The composite action [`actions/agent-maintenance`](../actions/agent-maintenance/action.yml)
+prepares one maintenance pull request per repository per week. Dependabot proposes updates
+(Mondays 06:00 America/Chicago, 14-day cooldown); the maintenance run, the same evening, has
+Claude as `claude[bot]`:
+
+1. fold the open Dependabot pull requests that are patch, minor or digest-only updates and pass
+   CI into one branch, `maint/<date>` (failing and major ones stay open and are reported);
+2. add security fixes Dependabot has not proposed (`pip-audit`, `npm audit`);
+3. run the checks in `CLAUDE.md`, dropping any single update that breaks them;
+4. for versioned repositories, bump the patch version and add a dated `CHANGELOG.md` section;
+5. open the pull request, with `Supersedes #N` for each folded Dependabot pull request and,
+   for versioned repositories, a link that creates the release tag once it is merged; then stop.
+
+The maintainer approves and squash-merges the pull request (GitHub Mobile works; the code
+owner review request arrives as a notification), Dependabot closes the folded pull requests,
+and, for versioned repositories, the maintainer taps the link in the pull request to publish
+the release, which creates the `vX.Y.Z` tag. The agent cannot merge or tag: the allowed tools
+exclude it, and the rulesets let only the admin role merge without a code owner approval or
+create `v*` tags. `claude[bot]` is not an admin.
+
+Caller workflow at `.github/workflows/maintenance.yml` (same `agent` environment and token as
+the issue pipeline):
+
+```yaml
+name: maintenance
+on:
+  schedule:
+    - cron: "44 0 * * 2" # Mon 18:44 Chicago standard time (19:44 daylight time), after Dependabot
+  workflow_dispatch:
+permissions: {}
+jobs:
+  maintenance:
+    runs-on: ubuntu-latest
+    environment: agent # holds CLAUDE_CODE_OAUTH_TOKEN; only the default branch may use it
+    timeout-minutes: 60
+    concurrency:
+      group: maintenance
+      cancel-in-progress: false
+    permissions:
+      contents: read # the agent pushes with the Claude app's token, not this one
+      id-token: write # Claude GitHub App token exchange
+    steps:
+      - uses: HappyCynic/.github/actions/agent-maintenance@<commit-sha> # pin; Dependabot bumps it
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          versioned: "true" # "false" for websites
+          publishes: pushes the main container image to GHCR
+          setup_uv: true # Python + uv projects; or node_version: "22" for npm projects
+          setup: uv python install 3.14 && uv sync --frozen --all-groups
+          allowed_tools: Bash(uv:*),Bash(uvx pip-audit:*) # or Bash(npm:*)
+          model: claude-opus-5-5
+```
+
+Each repository's `.github/dependabot.yml` sets `day: monday`, `time: "06:00"` and
+`timezone: America/Chicago` on every update so the pull requests exist before the run.
+
 ## Design system
 
 The master copy of the Happy Cynic design system lives in
