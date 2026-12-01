@@ -137,6 +137,10 @@ runs:
           - Do not run blanket upgrades (`uv lock --upgrade`, `npm update` and the like):
             only versions from Dependabot pull requests and security fixes go in, so
             Dependabot's cooldown holds.
+          - Run one command per Bash call; a combined command is refused if any part of it
+            is not allowed. `git tag` is blocked entirely (even listing): find the latest
+            release tag with `git describe --tags --abbrev=0 --match 'v*'` (no tag: the
+            repository has no release yet).
 
           Steps:
           1. Branch. If an open pull request from a `maint/` branch exists
