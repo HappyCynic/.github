@@ -164,10 +164,15 @@ runs:
              security fixes). List any that need a major version or code changes.
           4. Checks: run every check CLAUDE.md lists. If one fails, drop the single update that
              caused it and run them again. Never weaken or skip a test.
-          5. If nothing was folded or fixed and there are no commits on the default branch
-             since the latest `v*` tag (for unversioned repositories: nothing was folded or
-             fixed), push nothing, open no pull request, and stop with a short report.
-          6. Version (versioned repositories only): bump PATCH from the latest `vX.Y.Z` tag in
+          5. If nothing was folded or fixed, push nothing, open no pull request, and stop with
+             a short report. (Commits already on the default branch since the latest tag are
+             released by the maintainer tagging them, not by another maintenance pull
+             request.)
+          6. Version (versioned repositories only). If the manifest version is already newer
+             than the latest `vX.Y.Z` tag, that release is merged but not tagged yet: do not
+             bump again; list this week's updates under `## [Unreleased]` in CHANGELOG.md and
+             say at the top of the pull request body that vX.Y.Z must be tagged first.
+             Otherwise bump PATCH from the latest tag in
              the manifest (pyproject.toml, package.json, ...) and its lockfile, and add a
              `## [X.Y.Z] - ${{ env.MAINT_DATE }}` section to CHANGELOG.md (Keep a Changelog)
              with the folded updates, security fixes and notable commits since the latest
@@ -190,6 +195,6 @@ runs:
           8. Stop. End with a short report: the pull request link, folded and held-back
              Dependabot pull requests, and unresolved advisories.
         claude_args: >-
-          --allowedTools "Read,Edit,Write,Glob,Grep,TodoWrite,Bash(git:*),Bash(ls:*),Bash(cat:*),Bash(head:*),Bash(tail:*),Bash(wc:*),Bash(diff:*),Bash(grep:*),Bash(sed -n:*),Bash(date:*),Bash(mkdir:*),Bash(mv:*),Bash(cp:*),Bash(gh pr list:*),Bash(gh pr view:*),Bash(gh pr checks:*),Bash(gh pr diff:*),Bash(gh pr create:*),Bash(gh pr edit:*)${{ inputs.allowed_tools != '' && format(',{0}', inputs.allowed_tools) || '' }}"
+          --allowedTools "Read,Edit,Write,Glob,Grep,TodoWrite,Bash(git:*),Bash(ls:*),Bash(cat:*),Bash(head:*),Bash(tail:*),Bash(wc:*),Bash(diff:*),Bash(grep:*),Bash(sed -n:*),Bash(date:*),Bash(find:*),Bash(sort:*),Bash(uniq:*),Bash(cut:*),Bash(tr:*),Bash(echo:*),Bash(pwd),Bash(test:*),Bash(mkdir:*),Bash(mv:*),Bash(cp:*),Bash(gh pr list:*),Bash(gh pr view:*),Bash(gh pr checks:*),Bash(gh pr diff:*),Bash(gh pr create:*),Bash(gh pr edit:*)${{ inputs.allowed_tools != '' && format(',{0}', inputs.allowed_tools) || '' }}"
           --disallowedTools "Bash(gh pr merge:*),Bash(gh pr review:*),Bash(gh pr close:*),Bash(gh pr comment:*),Bash(gh api:*),Bash(gh release:*),Bash(gh label:*),Bash(gh workflow:*),Bash(gh run:*),Bash(git tag:*),Bash(git push --force:*),Bash(git push -f:*),Bash(git push --delete:*),Bash(npm publish:*),Bash(uv publish:*)"
           ${{ inputs.model != '' && format('--model {0}', inputs.model) || '' }}
