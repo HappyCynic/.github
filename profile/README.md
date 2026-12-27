@@ -28,6 +28,17 @@ Lets AI assistants like Claude check and update your Grocy stock, shopping list,
 
 Open source, Apache-2.0. *Not affiliated with or endorsed by the Grocy project.*
 
+### [pv-memory](https://github.com/HappyCynic/pv-memory) · *Early Release*
+
+Gives AI assistants like Claude and ChatGPT one shared memory, kept in notes you own.
+
+| It does | It doesn't |
+| --- | --- |
+| Keep memories in your own Obsidian vault | Pass off an AI's guess as your words |
+| Run on a machine you control | Send your data to our servers |
+
+Open source, Apache-2.0. *It can't permanently delete memories yet, so leave out anything you may need erased. Not affiliated with or endorsed by Obsidian, Anthropic or OpenAI.*
+
 ### [Preppd](https://preppd.app) · *Coming Soon*
 
 Smart travel prep for real people. Packing lists that know the weather, your destination, and your chaotic reality.
